@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://wbelwbilzxdzvbaozflf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>VolleyLabs stats</title>
+<link rel="icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  [hidden] { display: none !important; }
+  main.wrap { padding-top: 32px; padding-bottom: 64px; }
+  h1 { font-size: 48px; }
+  h2 { font-size: 30px; margin: 40px 0 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  button.ghost { background: none; font: inherit; cursor: pointer; }
+  #message { margin: 24px 0; color: var(--chalk2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 24px; }
+  .tile { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .tile span { color: var(--chalk3); font-size: 15px; }
+  .tile b { display: block; font-size: 36px; line-height: 1.2; }
+  #readout { color: var(--chalk2); min-height: 1.6em; }
+  #bars { display: flex; height: 160px; margin-top: 8px; border-bottom: 1px solid var(--line); }
+  .bar { flex: 1; display: flex; align-items: flex-end; padding: 0 1px; }
+  #bars i { width: 100%; max-width: 24px; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--accent); }
+  .bar:hover { background: var(--panel2); }
+  .axis { display: flex; justify-content: space-between; color: var(--chalk3); font-size: 14px; }
+  summary { margin-top: 16px; cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px 8px 0; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th { color: var(--chalk3); font-weight: 600; }
+</style>
+<script src="assets/stats.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Stats</h1>
+    <button class="ghost" id="sign-out" hidden>Sign out</button>
+  </header>
+  <p id="message" role="status"></p>
+  <button class="store" id="sign-in" hidden>Sign in with Google</button>
+  <div id="stats" hidden>
+    <div class="tiles" id="tiles"></div>
+    <h2>Analyses, last 30 days</h2>
+    <p id="readout"></p>
+    <div id="bars" aria-hidden="true"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+    <details>
+      <summary>Daily numbers, last 90 days</summary>
+      <div class="scroll"><table id="days"></table></div>
+    </details>
+    <h2>Users</h2>
+    <div class="scroll"><table id="users"></table></div>
+  </div>
+</main>
+</body>
+</html>
