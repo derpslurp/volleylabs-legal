@@ -31,21 +31,74 @@ function table(id, columns, rows) {
   });
 }
 
-function render({ days, users }) {
-  const recent = days.slice(0, 30).reverse();
-  const total = recent.reduce((sum, d) => sum + d.analyses, 0);
+function row(parent, label, value) {
+  const line = add(parent, 'div');
+  line.className = 'row';
+  add(line, 'span', label);
+  add(line, 'b', value);
+}
+
+const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
+
+function change(now, before) {
+  if (now === before) return 'Same as the 30 days before';
+  return `${now > before ? '▲ Up' : '▼ Down'} from ${before} the 30 days before`;
+}
+
+function renderSummary(days, users) {
+  const now = days.slice(0, 30);
+  const before = days.slice(30, 60);
+  const count = (test) => users.filter(test).length;
+  const active = count((u) => u.analyses_30d || u.coach_messages_30d);
+  const analyses = sum(now, 'analyses');
+  const analysts = count((u) => u.analyses_30d);
+  const seen = count((u) => u.last_seen && Date.now() - new Date(u.last_seen) < 7 * 864e5);
+
   $('tiles').replaceChildren();
   [
-    ['Accounts', users.length],
-    ['Active, last 30 days', users.filter((u) => u.analyses_30d || u.coach_messages_30d).length],
-    ['Analyses, last 30 days', total],
-    ['Paying', users.filter((u) => u.plan === 'paid').length],
-  ].forEach(([label, value]) => {
+    ['Active users', active, 'Ran an analysis or used the coach', `${seen} opened the app in the last 7 days`],
+    ['Analyses', analyses, change(analyses, sum(before, 'analyses')),
+      analysts ? `${(analyses / analysts).toFixed(1)} per person who ran one` : ''],
+    ['New accounts', sum(now, 'signups'), change(sum(now, 'signups'), sum(before, 'signups')), ''],
+    // No comparison: earlier history was never kept.
+    ['Coach messages', sum(now, 'coach_messages'), '', 'Fully counted since Dec 28, 2026'],
+  ].forEach(([label, value, delta, note]) => {
     const tile = add($('tiles'), 'div');
     tile.className = 'tile';
     add(tile, 'span', label);
     add(tile, 'b', value);
+    if (delta) add(tile, 'small', delta).className = 'change';
+    if (note) add(tile, 'small', note);
   });
+
+  $('funnel').replaceChildren();
+  [
+    ['Opened an account', users.length],
+    ['Ran an analysis', count((u) => u.analyses >= 1)],
+    ['Ran a second one', count((u) => u.analyses >= 2)],
+    ['Ran five or more', count((u) => u.analyses >= 5)],
+  ].forEach(([label, n]) => {
+    const share = users.length ? Math.round((n / users.length) * 100) : 0;
+    row($('funnel'), label, `${n} (${share}%)`);
+    const meter = add($('funnel'), 'div');
+    meter.className = 'meter';
+    add(meter, 'i').style.width = `${share}%`;
+  });
+
+  $('plans').replaceChildren();
+  [
+    ['Paid plan', count((u) => u.plan === 'paid')],
+    ['Free Pro from you', count((u) => u.plan === 'granted')],
+    ['Free plan', count((u) => u.plan === 'free')],
+    ['Signed up with email', count((u) => u.email)],
+    ['Guests, no email', count((u) => !u.email)],
+  ].forEach(([label, n]) => row($('plans'), label, n));
+}
+
+function render({ days, users }) {
+  renderSummary(days, users);
+  const recent = days.slice(0, 30).reverse();
+  const total = sum(recent, 'analyses');
 
   const max = Math.max(1, ...recent.map((d) => d.analyses));
   const summary = `${total} in total, ${max} on the busiest day`;
@@ -53,7 +106,7 @@ function render({ days, users }) {
   $('bars').replaceChildren();
   recent.forEach((d) => {
     const bar = add($('bars'), 'div');
-    bar.className = 'bar';
+    bar.className = 'day-bar';
     add(bar, 'i').style.height = `${(d.analyses / max) * 100}%`;
     bar.onpointerenter = () => {
       $('readout').textContent = `${day(d.day)}: ${d.analyses} analyses, ${d.active_users} active users, ${d.coach_messages} coach messages`;
