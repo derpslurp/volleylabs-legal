@@ -1,6 +1,6 @@
 const SUPABASE_URL = 'https://wbelwbilzxdzvbaozflf.supabase.co';
 // The app's public (anon / publishable) key. NEVER the service_role or secret key.
-const PUBLIC_KEY = 'PASTE_PUBLIC_KEY';
+const PUBLIC_KEY = 'sb_publishable_7Z7al51NmXLDzpbdqColxw_1PyUEpI0';
 
 const $ = (id) => document.getElementById(id);
 const date = (v) => (v ? new Date(v).toLocaleDateString() : '-');
