@@ -27,12 +27,14 @@
   .tile b { display: block; margin: 8px 0; font: 800 56px/1 var(--head); }
   .tile .change { color: var(--chalk); font-weight: 600; }
   .panel h3 { margin-bottom: 16px; font-size: 22px; }
+  .wide { grid-column: 1 / -1; }
   .row { display: flex; justify-content: space-between; gap: 12px; }
   .row b { white-space: nowrap; }
   .meter { height: 8px; margin: 6px 0 14px; border-radius: 4px; background: var(--panel2); }
   .meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
   #plans .row { padding: 8px 0; border-bottom: 1px solid var(--line); }
   #plans .row:last-child { border: 0; }
+  #left-out { margin-top: 12px; color: var(--chalk3); font-size: 15px; }
   #readout { color: var(--chalk2); min-height: 1.6em; }
   #bars { display: flex; height: 160px; margin-top: 8px; border-bottom: 1px solid var(--line); }
   .day-bar { flex: 1; display: flex; align-items: flex-end; padding: 0 1px; }
@@ -61,7 +63,9 @@
     <div class="panels">
       <section class="panel"><h3>From signup to regular use</h3><div id="funnel"></div></section>
       <section class="panel"><h3>Accounts</h3><div id="plans"></div></section>
+      <section class="panel wide" id="skills-panel" hidden><h3>Analyses by skill</h3><div id="skills"></div></section>
     </div>
+    <p id="left-out"></p>
     <h2>Analyses per day</h2>
     <p id="readout"></p>
     <div id="bars" aria-hidden="true"></div>

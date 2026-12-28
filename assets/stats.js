@@ -38,6 +38,13 @@ function row(parent, label, value) {
   add(line, 'b', value);
 }
 
+function meter(parent, label, value, percent) {
+  row(parent, label, value);
+  const track = add(parent, 'div');
+  track.className = 'meter';
+  add(track, 'i').style.width = `${percent}%`;
+}
+
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 
 function change(now, before) {
@@ -79,10 +86,7 @@ function renderSummary(days, users) {
     ['Ran five or more', count((u) => u.analyses >= 5)],
   ].forEach(([label, n]) => {
     const share = users.length ? Math.round((n / users.length) * 100) : 0;
-    row($('funnel'), label, `${n} (${share}%)`);
-    const meter = add($('funnel'), 'div');
-    meter.className = 'meter';
-    add(meter, 'i').style.width = `${share}%`;
+    meter($('funnel'), label, `${n} (${share}%)`, share);
   });
 
   $('plans').replaceChildren();
@@ -95,8 +99,21 @@ function renderSummary(days, users) {
   ].forEach(([label, n]) => row($('plans'), label, n));
 }
 
-function render({ days, users }) {
+function renderSkills(skills) {
+  const total = sum(skills, 'analyses');
+  $('skills').replaceChildren();
+  skills.forEach((s) => {
+    const share = Math.round((s.analyses / total) * 100);
+    const name = s.skill[0].toUpperCase() + s.skill.slice(1);
+    meter($('skills'), `${name}: average score ${s.average_score}, ${s.analyses_30d} in the last 30 days`, `${s.analyses} (${share}%)`, share);
+  });
+  $('skills-panel').hidden = !skills.length;
+}
+
+function render({ days, users, skills, test_accounts: testAccounts }) {
   renderSummary(days, users);
+  renderSkills(skills || []);
+  $('left-out').textContent = testAccounts ? `${testAccounts} test accounts are left out of everything on this page.` : '';
   const recent = days.slice(0, 30).reverse();
   const total = sum(recent, 'analyses');
 
