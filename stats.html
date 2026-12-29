@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://wbelwbilzxdzvbaozflf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://wbelwbilzxdzvbaozflf.supabase.co; media-src https://wbelwbilzxdzvbaozflf.supabase.co; connect-src https://wbelwbilzxdzvbaozflf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>VolleyLabs stats</title>
@@ -35,6 +35,18 @@
   #plans .row { padding: 8px 0; border-bottom: 1px solid var(--line); }
   #plans .row:last-child { border: 0; }
   #left-out { margin-top: 12px; color: var(--chalk3); font-size: 15px; }
+  #reports-status { color: var(--chalk2); }
+  #reports-status.new { color: var(--chalk); font-weight: 700; }
+  .report { margin-top: 12px; }
+  .report.new { border-color: var(--accent); }
+  .report h3 { margin-bottom: 4px; }
+  .report p { margin: 8px 0; }
+  .report .meta { color: var(--chalk3); font-size: 15px; overflow-wrap: anywhere; }
+  .report video { display: block; max-width: 100%; max-height: 420px; margin: 12px 0; border-radius: 12px; }
+  .stills { display: flex; gap: 12px; margin: 12px 0; overflow-x: auto; }
+  .stills figure { flex: 0 0 180px; margin: 0; font-size: 14px; color: var(--chalk2); }
+  .stills img { display: block; width: 100%; border-radius: 8px; }
+  .stills b { display: block; margin-top: 6px; color: var(--chalk); }
   #readout { color: var(--chalk2); min-height: 1.6em; }
   #bars { display: flex; height: 160px; margin-top: 8px; border-bottom: 1px solid var(--line); }
   .day-bar { flex: 1; display: flex; align-items: flex-end; padding: 0 1px; }
@@ -57,6 +69,12 @@
   </header>
   <p id="message" role="status"></p>
   <button class="store" id="sign-in" hidden>Sign in with Google</button>
+  <section id="reports" hidden>
+    <h2>Reported analyses</h2>
+    <p id="reports-status" role="status"></p>
+    <button class="ghost" id="reports-seen" hidden>Mark all as seen</button>
+    <div id="report-list"></div>
+  </section>
   <div id="stats" hidden>
     <h2>Last 30 days</h2>
     <div class="tiles" id="tiles"></div>

@@ -146,6 +146,128 @@ function render({ days, users, skills, test_accounts: testAccounts }) {
   $('stats').hidden = false;
 }
 
+function call(token, path, body = {}) {
+  return fetch(`${SUPABASE_URL}${path}`, {
+    method: 'POST',
+    headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+// Private files open only through short-lived links. Returns { path: link };
+// a file that is gone is simply missing from it.
+async function links(token, bucket, paths) {
+  if (!paths.length) return {};
+  const res = await call(token, `/storage/v1/object/sign/${bucket}`, { expiresIn: 3600, paths });
+  if (!res.ok) return {};
+  return Object.fromEntries((await res.json()).filter((f) => f.signedURL)
+    .map((f) => [f.path, `${SUPABASE_URL}/storage/v1${f.signedURL}`]));
+}
+
+const stillPath = (k) => (k.thumbnail_url || '').split('/thumbnails/')[1]?.split('?')[0];
+const isNew = (r) => new Date(r.reported_at) > new Date(localStorage.getItem('reports-seen') || 0);
+
+function appLine(text) {
+  try {
+    const a = JSON.parse(text);
+    return `App ${a.version} (${a.build || '-'}), ${a.updateId ? `update ${a.updateId.slice(0, 7)}` : 'no update'}, ${a.os}`;
+  } catch {
+    return text || 'App version unknown';
+  }
+}
+
+function tapLine(debug) {
+  const seed = debug?.seed;
+  if (!seed) return 'Where they marked themselves: not saved';
+  const { x, y, w, h } = seed.bbox;
+  const at = [x + w / 2, y + h / 2].map((n) => `${Math.round(n * 100)}%`);
+  return `Marked themselves at ${seed.time_sec.toFixed(2)}s, ${at[0]} across and ${at[1]} down`;
+}
+
+function reportCard(r, stills, clips) {
+  const card = add($('report-list'), 'article');
+  card.className = `panel report${isNew(r) ? ' new' : ''}`;
+  add(card, 'h3', `${isNew(r) ? 'New: ' : ''}${r.skill[0].toUpperCase() + r.skill.slice(1)}, scored ${r.overall_score}`);
+  add(card, 'p', `${r.email || `Guest ${r.user_id.slice(0, 8)}`} reported it ${new Date(r.reported_at).toLocaleString()}`).className = 'meta';
+  if (r.top_fix) add(card, 'p', `Top fix: ${r.top_fix.issue} ${r.top_fix.cue}`);
+  if (r.what_happened) add(card, 'p', `What happened: ${r.what_happened}`);
+
+  const clip = clips[r.clip_key];
+  if (clip) {
+    const video = add(card, 'video');
+    video.controls = true;
+    video.preload = 'metadata';
+    video.src = clip;
+    // Some browsers can't play iPhone video, so the file is always reachable.
+    const link = add(add(card, 'p'), 'a', 'Open the clip file');
+    link.href = clip;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  } else {
+    add(card, 'p', 'No clip: their phone no longer had it, or its 30 days are up.').className = 'meta';
+  }
+
+  const strip = add(card, 'div');
+  strip.className = 'stills';
+  (r.keyframes || []).forEach((k) => {
+    const figure = add(strip, 'figure');
+    const name = k.type.replaceAll('_', ' ');
+    if (stills[stillPath(k)]) {
+      const img = add(figure, 'img');
+      img.alt = name;
+      img.src = stills[stillPath(k)];
+    }
+    add(figure, 'b', `${name}, ${k.timestamp_sec.toFixed(2)}s`);
+    add(figure, 'span', k.feedback || '');
+  });
+
+  const more = add(card, 'details');
+  add(more, 'summary', 'Scores and debug details');
+  Object.entries(r.sub_scores || {}).forEach(([name, score]) => row(more, name.replaceAll('_', ' '), score ?? '-'));
+  [
+    r.user_context && `Their note: ${r.user_context}`,
+    tapLine(r.debug),
+    `Model ${r.debug?.model || 'unknown'}, backend ${r.debug?.web_commit?.slice(0, 7) || 'unknown'}`,
+    appLine(r.app_info),
+    `Analyzed ${new Date(r.analyzed_at).toLocaleString()}`,
+    `Analysis ${r.analysis_id}`,
+    r.clip_key && `Clip ${r.clip_key}`,
+  ].filter(Boolean).forEach((line) => { add(more, 'p', line).className = 'meta'; });
+}
+
+function renderReports(reports, stills, clips) {
+  const fresh = reports.filter(isNew).length;
+  $('report-list').replaceChildren();
+  reports.forEach((r) => reportCard(r, stills, clips));
+  $('reports-status').textContent = fresh ? `${fresh} new ${fresh === 1 ? 'report' : 'reports'}`
+    : reports.length ? 'Nothing new' : 'No one has reported an analysis yet';
+  $('reports-status').className = fresh ? 'new' : '';
+  $('reports-seen').hidden = !fresh;
+  // The newest report's own time, not this computer's clock.
+  $('reports-seen').onclick = () => {
+    localStorage.setItem('reports-seen', reports[0].reported_at);
+    renderReports(reports, stills, clips);
+  };
+  document.title = `${fresh ? `(${fresh}) ` : ''}VolleyLabs stats`;
+}
+
+// On its own, so a problem here never hides the stats.
+async function loadReports(token) {
+  $('reports').hidden = false;
+  try {
+    const res = await call(token, '/rest/v1/rpc/admin_reports');
+    if (!res.ok) throw new Error(res.status);
+    const reports = await res.json();
+    const [stills, clips] = await Promise.all([
+      links(token, 'thumbnails', reports.flatMap((r) => (r.keyframes || []).map(stillPath)).filter(Boolean)),
+      links(token, 'clip-uploads', reports.map((r) => r.clip_key).filter(Boolean)),
+    ]);
+    renderReports(reports, stills, clips);
+  } catch (e) {
+    $('reports-status').textContent = `Couldn’t load reports (${e.message}). Reload to try again.`;
+  }
+}
+
 async function load() {
   // Google sends the sign-in back in the address; move it out of there at once.
   const back = new URLSearchParams(location.hash.slice(1));
@@ -156,15 +278,13 @@ async function load() {
   if (!token) return show(back.get('error_description') || 'Private page. Sign in to continue.', false);
   show('Loading...', true);
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_stats`, {
-      method: 'POST',
-      headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${token}` },
-    });
+    const res = await call(token, '/rest/v1/rpc/admin_stats');
     if (res.status === 401) {
       sessionStorage.removeItem('token');
       return show('Your sign-in expired. Sign in again.', false);
     }
     if (res.status === 403) return show('This account can’t see stats. Sign out and use the owner account.', true);
+    loadReports(token);
     if (!res.ok) throw new Error(res.status);
     render(await res.json());
     show('', true);
