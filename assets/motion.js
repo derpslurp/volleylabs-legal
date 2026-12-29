@@ -27,17 +27,16 @@
   // the cleanups each effect returns.
   gsap.matchMedia().add({
     full: '(prefers-reduced-motion: no-preference)',
-    fine: '(pointer: fine)',
-    wide: '(min-width: 900px)'
+    fine: '(pointer: fine)'
   }, function (ctx) {
-    var full = ctx.conditions.full, fine = ctx.conditions.fine, wide = ctx.conditions.wide;
+    var full = ctx.conditions.full, fine = ctx.conditions.fine;
     var root = document.documentElement;
     root.classList.add('vl-motion');
     var undo = [
       full && smoothScroll(), navChrome(), courtFloor(fine, full),
       heroIntro(full), full && heroParallax(), headings(full), glance(), steps(),
       fixCard(full), bars(), chat(), full && phone(), full && marquee(), prices(), faq(), wordmark(),
-      rotation(full, wide), full && depthIn()
+      full && depthIn()
     ];
     if (fine) undo.push(tilt(full), cardTilt(full), spotlights(), clickSpark());
     if (fine && full) undo.push(magnets());
@@ -291,14 +290,35 @@
     });
   }
 
-  // ---- Three steps: the rule draws across and the big numeral fills as you pass ----
+  // ---- How it works: a line fills down the steps as you scroll. The step its
+  // tip has reached lights up, and the phone beside them shows that screen. ----
   function steps() {
-    $$('.steps li').forEach(function (li) {
-      gsap.fromTo(li, { '--sl': 0, '--sn': 0 }, {
-        '--sl': 1, '--sn': 1, ease: 'none',
-        scrollTrigger: { trigger: li, start: 'top 88%', end: 'top 48%', scrub: 0.5 }
+    var list = $('.steps');
+    if (!list) return;
+    var items = $$('.steps li'), screens = $$('.walk-screen img'), dots = $$('.walk-dots i');
+    var last = items[items.length - 1], len = 0;
+    screens.forEach(function (s) { s.loading = 'eager'; }); // no blank phone on the first pass
+    function mark(st) {
+      var now = 0;
+      items.forEach(function (li, i) { if (li.offsetTop <= st.progress * len + 1) now = i; });
+      [items, screens, dots].forEach(function (set) {
+        set.forEach(function (el, i) { el.classList.toggle('on', i === now); });
       });
+      list.style.setProperty('--walk', st.progress);
+    }
+    ScrollTrigger.create({
+      trigger: list, start: 'top 55%',
+      end: function () {
+        len = last.offsetTop;
+        list.style.setProperty('--len', len + 'px');
+        return '+=' + len;
+      },
+      onUpdate: mark, onRefresh: mark
     });
+    return function () {
+      items.forEach(function (li) { li.classList.remove('on'); });
+      list.style.removeProperty('--walk'); list.style.removeProperty('--len');
+    };
   }
 
   // ---- The fix card: its headline rises (or fades, with reduced motion) word by word ----
@@ -476,103 +496,6 @@
     return all(offs);
   }
 
-  // ---- Why choose: six reasons on a court. On a wide screen with full
-  // motion the court pins while you scroll and a volleyball hops round the
-  // rotation, 1 to 6, lighting each reason as it lands. With reduced motion
-  // the ball jumps (no flight) to whichever position you point at or focus.
-  // On a phone the positions are a lineup that lights up as you scroll. ----
-  function rotation(full, wide) {
-    var wrap = $('.court-wrap');
-    if (!wrap) return;
-    var court = wrap.querySelector('.rot-court'), ball = wrap.querySelector('.ball');
-    var zones = $$('.rot-court .zone'), n = zones.length;
-    function setOn(i) {
-      zones.forEach(function (z, k) { z.classList.toggle('on', k === i); });
-      court.classList.toggle('has-on', i >= 0);
-    }
-    // Where the ball sits in position i: just left of its big numeral.
-    function spot(i) {
-      var z = zones[i].getBoundingClientRect(), w = wrap.getBoundingClientRect();
-      return { x: z.right - w.left - 150, y: z.top - w.top + 40 };
-    }
-    var offs = [];
-
-    if (wide && full) {
-      wrap.classList.add('has-ball');
-      court.classList.add('has-on');
-      zones.forEach(function (z) { z.style.transition = 'none'; }); // the scrub drives --lit
-      var HOP = 1, HOLD = 0.9, STEP = HOP + HOLD;
-      var spots = [];
-      function measure() { spots = zones.map(function (z, i) { return spot(i); }); }
-      // Each position glows by how close the ball is to it, so the light
-      // slides from one to the next with your scroll instead of switching.
-      function light(t) {
-        zones.forEach(function (z, k) {
-          var d = Math.max(0, Math.abs(t - (k * STEP + HOLD / 2)) - HOLD / 2);
-          z.style.setProperty('--lit', Math.max(0, 1 - d / (HOP * 0.7)).toFixed(3));
-        });
-      }
-      // The ball flies one quadratic curve per hop, peaking halfway. The peak
-      // lifts with how sideways the hop is: a full arc across the court, a
-      // straight glide on a hop forward or back.
-      function fly(i, k) {
-        var a = spots[i - 1], b = spots[i];
-        var dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
-        var cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2 - 2 * 120 * dx / (dx + dy + 1);
-        var u = 1 - k;
-        gsap.set(ball, { x: u * u * a.x + 2 * u * k * cx + k * k * b.x, y: u * u * a.y + 2 * u * k * cy + k * k * b.y, rotation: (i - 1 + k) * 280 });
-      }
-      measure();
-      var tl = gsap.timeline({
-        scrollTrigger: {
-          // Measured first, though it is created after the effects below it:
-          // its pin adds scroll length, and a trigger measured before the pin
-          // exists sits thousands of pixels early (the skills marquee never
-          // ran because it thought you had scrolled past it).
-          trigger: wrap, pin: true, scrub: 1.4, invalidateOnRefresh: true, refreshPriority: 1,
-          start: function () { return wrap.offsetHeight + 140 < window.innerHeight ? 'center center' : 'top 90px'; },
-          end: '+=' + n * 480,
-          onRefresh: function () { measure(); fly(1, 0); light(tl.time()); }
-        },
-        onUpdate: function () { light(tl.time()); }
-      });
-      tl.set({}, {}, 0);
-      for (var i = 1; i < n; i++) {
-        (function (i) {
-          var hop = { k: 0 };
-          tl.to(hop, { k: 1, duration: HOP, ease: 'sine.inOut', onUpdate: function () { fly(i, hop.k); } }, (i - 1) * STEP + HOLD);
-        })(i);
-      }
-      tl.to({}, { duration: HOLD }, (n - 1) * STEP);
-      fly(1, 0); light(0);
-    } else if (wide) {
-      wrap.classList.add('has-ball');
-      gsap.set(ball, { opacity: 0 });
-      zones.forEach(function (z, i) {
-        function show() {
-          setOn(i);
-          var p = spot(i);
-          gsap.set(ball, { x: p.x, y: p.y });
-          gsap.to(ball, { opacity: 1, duration: 0.25, overwrite: true });
-        }
-        offs.push(on(z, 'pointerenter', show), on(z, 'focus', show));
-      });
-      offs.push(on(court, 'pointerleave', function () {
-        if (court.contains(document.activeElement)) return;
-        setOn(-1); gsap.to(ball, { opacity: 0, duration: 0.25, overwrite: true });
-      }));
-    } else {
-      zones.forEach(function (z, i) {
-        ScrollTrigger.create({ trigger: z, start: 'top 62%', end: 'bottom 62%', onToggle: function (st) { if (st.isActive) setOn(i); } });
-      });
-      ScrollTrigger.create({ trigger: court, start: 'top 62%', end: 'bottom 62%', onLeave: function () { setOn(-1); }, onLeaveBack: function () { setOn(-1); } });
-    }
-    return function () {
-      all(offs)(); setOn(-1); wrap.classList.remove('has-ball'); gsap.set(ball, { clearProps: 'all' });
-      zones.forEach(function (z) { z.style.removeProperty('transition'); z.style.removeProperty('--lit'); });
-    };
-  }
-
   // ---- Footer: the outlined wordmark fills with colour as you reach the end ----
   function wordmark() {
     if (!$('.wordmark')) return;
@@ -646,9 +569,9 @@
     return function () { offs.forEach(function (f) { f(); }); els.forEach(function (el) { el.style.transitionProperty = ''; }); };
   }
 
-  // ---- Cards, plans and steps rise out of the page in 3D as they arrive ----
+  // ---- Cards and plans rise out of the page in 3D as they arrive ----
   function depthIn() {
-    var els = $$('.bento > article, .plans > .plan, .steps li, .versus > .vs');
+    var els = $$('.bento > article, .plans > .plan, .versus > .vs');
     els.forEach(function (el) {
       el.style.transitionProperty = 'opacity, border-color';
       var idx = Array.prototype.indexOf.call(el.parentNode.children, el);

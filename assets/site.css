@@ -95,11 +95,19 @@ html:not(.js) .moments { display: none; }
 .section-tight { padding-top: 0; }
 .dim { color: var(--chalk3); }
 .section-lede { margin-top: 16px; color: var(--chalk2); font-size: 19px; }
-.steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.steps li { border-top: 2px solid var(--fill); padding-top: 24px; }
+/* Steps down a line. Without the motion layer, and on phones, each step shows
+   its own app screen; on a wide screen one phone stays put and changes. */
+.steps { --line-x: 11px; position: relative; list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 72px; }
+.steps::before, .steps::after { content: ""; position: absolute; left: var(--line-x); top: 48px; width: 2px; height: var(--len, 100%); background: var(--line); }
+.steps::after { background: linear-gradient(var(--fill), var(--accent)); box-shadow: 0 0 14px rgba(110, 160, 255, .6); transform: scaleY(var(--walk, 0)); transform-origin: top; }
+.steps li { position: relative; padding-left: 56px; }
+.steps li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 36px; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--accent); background: radial-gradient(circle, var(--accent) 0 5px, var(--ink) 6px); box-shadow: 0 0 0 6px rgba(37, 99, 235, .18), 0 0 26px rgba(110, 160, 255, .55); }
 .num { display: block; font: 800 96px/.9 var(--head); color: transparent; -webkit-text-stroke: 2px var(--accent); }
-.steps h3 { margin: 18px 0 8px; font-size: 32px; }
-.steps p { color: var(--chalk2); }
+.steps h3 { margin: 18px 0 8px; font-size: clamp(32px, 3.4vw, 46px); }
+.steps p { max-width: 27em; color: var(--chalk2); font-size: 18px; }
+.steps img, .walk-screen { border: 8px solid var(--panel2); border-radius: 40px; background: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 0 90px -10px rgba(37, 99, 235, .6); }
+.steps img { width: 240px; height: auto; margin-top: 28px; }
+.walk-phone { display: none; }
 
 .bento { margin-top: 48px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .fix { grid-column: 1 / -1; padding: 40px; border-radius: 24px; background: var(--fill); color: #fff; display: flex; flex-direction: column; gap: 18px; }
@@ -142,46 +150,6 @@ html:not(.js) .moments { display: none; }
 .vs-them li::after { transform: rotate(-45deg); }
 .vs-us li { color: var(--chalk); }
 .vs-us li::before { content: ""; position: absolute; left: 2px; top: .38em; width: 14px; height: 8px; border-left: 2.5px solid var(--good); border-bottom: 2.5px solid var(--good); transform: rotate(-45deg); }
-/* Six reasons on a volleyball court: front row (4 3 2) at the net, back row
-   (5 6 1) behind the attack line, numbered like the rotation. */
-.court-wrap { position: relative; margin-top: 64px; }
-.court-kicker { margin-bottom: 18px; color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; }
-.net { position: relative; z-index: 1; height: 20px; margin: 0 -14px; border-top: 4px solid var(--chalk); border-radius: 2px;
-  background: repeating-linear-gradient(45deg, rgba(238, 242, 248, .16) 0 1px, transparent 1px 8px), repeating-linear-gradient(-45deg, rgba(238, 242, 248, .16) 0 1px, transparent 1px 8px);
-  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .7); }
-.net::before, .net::after { content: ""; position: absolute; top: -14px; width: 8px; height: 44px; border-radius: 3px; background: var(--chalk3); }
-.net::before { left: -4px; } .net::after { right: -4px; }
-.rot-court { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "p4 p3 p2" "p5 p6 p1";
-  border: 2px solid rgba(238, 242, 248, .3); border-top: 0; border-radius: 0 0 6px 6px;
-  background: linear-gradient(180deg, rgba(37, 99, 235, .13), rgba(37, 99, 235, .03) 60%), var(--ink2); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .8); }
-.p1 { grid-area: p1; } .p2 { grid-area: p2; } .p3 { grid-area: p3; } .p4 { grid-area: p4; } .p5 { grid-area: p5; } .p6 { grid-area: p6; }
-.p2, .p3, .p4 { min-height: 250px; border-bottom: 2px solid rgba(238, 242, 248, .3); }
-.p5, .p6, .p1 { min-height: 300px; }
-.p4, .p3, .p5, .p6 { border-right: 1px dashed rgba(238, 242, 248, .09); }
-/* --lit (0 to 1) drives every part of a position's highlight, so it can
-   fade smoothly: by transition when hovered, frame by frame when scrubbed. */
-@property --lit { syntax: '<number>'; inherits: true; initial-value: 0; }
-.zone { --lit: 0; position: relative; min-width: 0; padding: 40px 32px 36px; outline-offset: -4px; transition: --lit .5s ease; }
-.zone.on { --lit: 1; }
-.zone .pos { position: absolute; right: 22px; top: 12px; font: 800 104px/1 var(--head); color: rgba(110, 160, 255, var(--lit)); -webkit-text-stroke: 1.5px rgba(110, 160, 255, calc(.22 + .78 * var(--lit))); text-shadow: 0 0 40px rgba(110, 160, 255, calc(.45 * var(--lit))); }
-.zone h3 { position: relative; max-width: 11em; margin-top: 54px; font-size: 32px; }
-.zone p { position: relative; max-width: 26em; margin-top: 10px; color: var(--chalk2); }
-.js .zone::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--lit);
-  background: radial-gradient(110% 90% at 85% 8%, rgba(37, 99, 235, .3), transparent 65%); }
-.rot-court.has-on .zone { opacity: calc(.42 + .58 * var(--lit)); }
-.ball { position: absolute; left: 0; top: 0; z-index: 3; width: 46px; height: 46px; display: none; pointer-events: none; will-change: transform; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .55)); }
-.ball svg { width: 100%; height: 100%; }
-.ball circle { fill: var(--chalk); stroke: #C9D4E6; stroke-width: 1.5; }
-.ball path { fill: none; stroke: var(--fill); stroke-width: 2.4; stroke-linecap: round; }
-.vl-motion .court-wrap.has-ball .ball { display: block; }
-@media (max-width: 899px) {
-  .rot-court { grid-template-columns: minmax(0, 1fr); grid-template-areas: "p1" "p2" "p3" "p4" "p5" "p6"; }
-  .zone, .p2, .p3, .p4, .p5, .p6, .p1 { min-height: 0; border-right: 0; border-bottom: 1px dashed rgba(238, 242, 248, .12); }
-  .p6 { border-bottom: 0; }
-  .zone { padding: 28px 22px; }
-  .zone .pos { font-size: 72px; right: 16px; top: 8px; }
-  .zone h3 { margin-top: 30px; font-size: 28px; padding-right: 56px; }
-}
 
 .skills { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 36px 0; }
 .skills-in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; font: 800 clamp(40px, 6vw, 80px)/1 var(--head); text-transform: uppercase; }
@@ -285,8 +253,26 @@ html.lenis { scroll-behavior: auto !important; } /* Lenis smooths; native smooth
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .22), transparent 55%); mix-blend-mode: overlay; }
 .js .shot.tilting .vl-glare { opacity: 1; }
 
-.vl-motion .steps li { border-top-color: transparent; background: linear-gradient(var(--fill), var(--fill)) 0 0 / calc(var(--sl, 0) * 100%) 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 0 / 100% 2px no-repeat; background-origin: border-box; }
-.vl-motion .num { background: linear-gradient(to top, var(--accent) calc(var(--sn, 0) * 100%), transparent 0); -webkit-background-clip: text; background-clip: text; }
+/* The step the line has reached is lit; the others wait, dimmed. */
+.vl-motion .steps li::before { transition: border-color .4s ease, background-color .4s ease, box-shadow .4s ease; }
+.vl-motion .steps li:not(.on)::before { border-color: var(--line); background: var(--ink); box-shadow: none; }
+.vl-motion .steps li > * { transition: opacity .45s ease; }
+.vl-motion .steps li:not(.on) > * { opacity: .4; }
+@media (min-width: 900px) {
+  .vl-motion .walk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .vl-motion .steps { gap: 0; }
+  .vl-motion .steps li { min-height: 62vh; }
+  .vl-motion .steps li:last-child { min-height: 48vh; }
+  .vl-motion .steps img { display: none; }
+  .vl-motion .walk-phone { --h: min(640px, 100vh - 210px); position: sticky; top: calc(50vh - var(--h) / 2 + 14px); align-self: start; justify-self: center; display: block; margin-top: 56px; }
+  .walk-screen { position: relative; height: var(--h); aspect-ratio: 600 / 1253; overflow: hidden; }
+  .walk-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .js .walk-screen img { opacity: 0; transition: opacity .5s ease; }
+  .js .walk-screen img.on { opacity: 1; }
+  .walk-dots { margin-top: 24px; display: flex; justify-content: center; gap: 8px; }
+  .walk-dots i { width: 8px; height: 6px; border-radius: 3px; background: var(--line); transition: width .4s var(--ease), background-color .4s ease; }
+  .walk-dots i.on { width: 30px; background: var(--accent); }
+}
 
 .vl-motion .fix .kicker { color: transparent; background: linear-gradient(110deg, rgba(255, 255, 255, .7) 35%, #fff 50%, rgba(255, 255, 255, .7) 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; animation: vlShine 3.2s linear infinite; }
 @keyframes vlShine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
