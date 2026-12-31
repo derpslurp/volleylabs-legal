@@ -26,6 +26,10 @@
   <div id="costs" hidden>
     <div class="tiles" id="tiles"></div>
     <p class="note">Max means every account uses its whole plan. These are estimates from use and list prices, not the companies’ bills.</p>
+    <h2>Profit per user, each month</h2>
+    <div class="scroll"><table id="profit"></table></div>
+    <p class="note" id="profit-total"></p>
+    <p class="note">Lowest profit is when they use their whole plan. If they use nothing, you keep everything left after Apple’s cut. Fixed bills are not in the table. Free trials, launch offers and TestFlight purchases count as full price here.</p>
     <h2>Line by line</h2>
     <div class="scroll"><table id="lines"></table></div>
     <div class="panels even">
@@ -40,7 +44,7 @@
     <p class="note">Coach messages are fully counted since Dec 28, 2026, so earlier months read low. Past months use today’s plans and prices. Deleted accounts and analyses drop out of the counts.</p>
     <h2>Prices and measurements used</h2>
     <div class="scroll"><table id="rates"></table></div>
-    <p class="note">Not included: the website address, ads and creators, app build minutes, refunds, Apple’s cut of sales, RevenueCat’s fee, and tax.</p>
+    <p class="note">Not included in the costs: the website address, ads and creators, app build minutes, refunds, Apple’s cut of sales (it is taken off in the profit table), RevenueCat’s fee, and tax.</p>
   </div>
 </main>
 </body>
