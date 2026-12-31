@@ -31,9 +31,9 @@ button.ghost { background: none; font: inherit; cursor: pointer; }
 .report p { margin: 8px 0; }
 .report .meta { color: var(--chalk3); font-size: 15px; overflow-wrap: anywhere; }
 .report video { display: block; max-width: 100%; max-height: 420px; margin: 12px 0; border-radius: 12px; }
-.stills { display: flex; gap: 12px; margin: 12px 0; overflow-x: auto; }
 .hide-seen .report:not(.new) { display: none; }
 #hide-seen-row { cursor: pointer; }
+.stills { display: flex; gap: 12px; margin: 12px 0; overflow-x: auto; }
 .stills figure { flex: 0 0 180px; margin: 0; font-size: 14px; color: var(--chalk2); }
 .stills img { display: block; width: 100%; border-radius: 8px; }
 .stills b { display: block; margin-top: 6px; color: var(--chalk); }

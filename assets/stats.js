@@ -201,6 +201,13 @@ function renderReports(reports, stills, clips) {
 
 // On its own, so a problem here never hides the stats.
 async function loadReports(token) {
+  $('hide-seen-row').hidden = false;
+  $('hide-seen').checked = localStorage.getItem('hide-seen') === 'yes';
+  $('hide-seen').onchange = () => {
+    localStorage.setItem('hide-seen', $('hide-seen').checked ? 'yes' : 'no');
+    document.body.classList.toggle('hide-seen', $('hide-seen').checked);
+  };
+  $('hide-seen').onchange();
   $('reports').hidden = false;
   try {
     const res = await call(token, '/rest/v1/rpc/admin_reports');
@@ -211,13 +218,6 @@ async function loadReports(token) {
       links(token, 'clip-uploads', reports.map((r) => r.clip_key).filter(Boolean)),
     ]);
     renderReports(reports, stills, clips);
-  $('hide-seen-row').hidden = false;
-  $('hide-seen').checked = localStorage.getItem('hide-seen') === 'yes';
-  $('hide-seen').onchange = () => {
-    localStorage.setItem('hide-seen', $('hide-seen').checked ? 'yes' : 'no');
-    document.body.classList.toggle('hide-seen', $('hide-seen').checked);
-  };
-  $('hide-seen').onchange();
   } catch (e) {
     $('reports-status').textContent = `Couldn’t load reports (${e.message}). Reload to try again.`;
   }
