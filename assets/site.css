@@ -37,7 +37,15 @@ section:focus { outline: none; }
 @media (max-width: 560px) { .nav-links a[href="#how"] { display: none; } }
 
 /* Hero */
-.hero { position: relative; padding: 64px 0 40px; }
+.hero { position: relative; padding: 64px 0 40px; isolation: isolate; }
+/* Background film. The files are clean; the blur and darkness are set here. */
+.hero-loop { position: absolute; inset: 0; z-index: -1; max-height: 120vh; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); }
+.hero-loop video { width: 100%; height: 100%; object-fit: cover; filter: blur(8px) brightness(.5); transform: scale(1.04); }
+.hero-loop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 18, 32, .72), rgba(11, 18, 32, .35)); }
+.loop-toggle { position: absolute; right: 16px; top: 12px; z-index: 1; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; opacity: .6; }
+.loop-toggle:hover, .loop-toggle:focus-visible { opacity: 1; }
+.loop-toggle::before { content: ""; display: block; box-sizing: border-box; width: 12px; height: 14px; margin: auto; border: solid var(--chalk); border-width: 0 4px; }
+.loop-toggle.paused::before { border-color: transparent transparent transparent var(--chalk); border-width: 7px 0 7px 12px; }
 .court { position: absolute; inset: 40px 4% 0; border: 1px solid rgba(238, 242, 248, .06); border-bottom: 0; pointer-events: none; }
 .court::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(238, 242, 248, .06); }
 .hero-in { position: relative; display: grid; gap: 48px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }

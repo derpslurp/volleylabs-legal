@@ -119,6 +119,34 @@
     }, { threshold: 0.35 }).observe(v);
   }
 
+  // The film behind the hero plays while the hero is on screen. Visitors who
+  // ask for less motion or less data get its still picture instead.
+  function heroLoop() {
+    var v = document.querySelector('.hero-loop video');
+    var btn = document.querySelector('.loop-toggle');
+    var saveData = navigator.connection && navigator.connection.saveData;
+    if (!v || !btn || !canObserve || saveData ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var userPaused = false, inView = false;
+    v.muted = true;
+    function sync() {
+      if (!inView || userPaused) { v.pause(); return; }
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {}); // Low Power Mode: the still stays
+    }
+    v.addEventListener('playing', function () { btn.hidden = false; });
+    btn.addEventListener('click', function () {
+      userPaused = !userPaused;
+      btn.classList.toggle('paused', userPaused);
+      btn.setAttribute('aria-label', userPaused ? 'Play background video' : 'Pause background video');
+      sync();
+    });
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      sync();
+    }).observe(v);
+  }
+
   // Eased scrolling for mouse wheels and trackpads: the page glides to where
   // the wheel points instead of jumping. Touch screens keep native scrolling,
   // and keyboard, scrollbar and link scrolling are left alone.
@@ -207,6 +235,7 @@
   countUp();
   reveals();
   resultVideo();
+  heroLoop();
   // motion.js scrolls with Lenis when GSAP and Lenis load and motion is
   // allowed; these hand-rolled versions are the fallback for everyone else.
   var lenisScrolls = window.Lenis && window.gsap && window.ScrollTrigger &&
