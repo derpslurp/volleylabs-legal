@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://wbelwbilzxdzvbaozflf.supabase.co; media-src https://wbelwbilzxdzvbaozflf.supabase.co; connect-src https://wbelwbilzxdzvbaozflf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>VolleyLabs costs</title>
+<link rel="icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/owner.css">
+<script src="assets/owner.js" defer></script>
+<script src="assets/costs.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Costs</h1>
+    <a href="stats.html">Stats</a>
+    <button class="ghost" id="sign-out" hidden>Sign out</button>
+  </header>
+  <p id="message" role="status"></p>
+  <button class="store" id="sign-in" hidden>Sign in with Google</button>
+  <div id="costs" hidden>
+    <div class="tiles" id="tiles"></div>
+    <p class="note">Max means every account uses its whole plan. These are estimates from use and list prices, not the companies’ bills.</p>
+    <h2>Line by line</h2>
+    <div class="scroll"><table id="lines"></table></div>
+    <div class="panels even">
+      <section class="panel"><h3>Max by company</h3><div id="companies"></div></section>
+      <section class="panel"><h3>What one analysis adds</h3><div id="each"></div></section>
+    </div>
+    <h2>Accounts behind the max</h2>
+    <div class="scroll"><table id="plans-table"></table></div>
+    <p class="note">Free accounts get one analysis ever, so only those who haven’t used it can add one.</p>
+    <h2>Every month</h2>
+    <div class="scroll"><table id="months"></table></div>
+    <p class="note">Coach messages are fully counted since Dec 28, 2026, so earlier months read low. Past months use today’s plans and prices. Deleted accounts and analyses drop out of the counts.</p>
+    <h2>Prices and measurements used</h2>
+    <div class="scroll"><table id="rates"></table></div>
+    <p class="note">Not included: the website address, ads and creators, app build minutes, refunds, Apple’s cut of sales, RevenueCat’s fee, and tax.</p>
+  </div>
+</main>
+</body>
+</html>
