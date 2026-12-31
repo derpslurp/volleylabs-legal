@@ -211,6 +211,13 @@ async function loadReports(token) {
       links(token, 'clip-uploads', reports.map((r) => r.clip_key).filter(Boolean)),
     ]);
     renderReports(reports, stills, clips);
+  $('hide-seen-row').hidden = false;
+  $('hide-seen').checked = localStorage.getItem('hide-seen') === 'yes';
+  $('hide-seen').onchange = () => {
+    localStorage.setItem('hide-seen', $('hide-seen').checked ? 'yes' : 'no');
+    document.body.classList.toggle('hide-seen', $('hide-seen').checked);
+  };
+  $('hide-seen').onchange();
   } catch (e) {
     $('reports-status').textContent = `Couldn’t load reports (${e.message}). Reload to try again.`;
   }
