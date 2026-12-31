@@ -189,6 +189,7 @@ function reportCard(r, stills, clips) {
   card.className = `panel report${isNew(r) ? ' new' : ''}`;
   add(card, 'h3', `${isNew(r) ? 'New: ' : ''}${r.skill[0].toUpperCase() + r.skill.slice(1)}, scored ${r.overall_score}`);
   add(card, 'p', `${r.email || `Guest ${r.user_id.slice(0, 8)}`} reported it ${new Date(r.reported_at).toLocaleString()}`).className = 'meta';
+  if (r.note) add(card, 'p', `They said: ${r.note}`);
   if (r.top_fix) add(card, 'p', `Top fix: ${r.top_fix.issue} ${r.top_fix.cue}`);
   if (r.what_happened) add(card, 'p', `What happened: ${r.what_happened}`);
 
@@ -225,7 +226,7 @@ function reportCard(r, stills, clips) {
   add(more, 'summary', 'Scores and debug details');
   Object.entries(r.sub_scores || {}).forEach(([name, score]) => row(more, name.replaceAll('_', ' '), score ?? '-'));
   [
-    r.user_context && `Their note: ${r.user_context}`,
+    r.user_context && `Note before the analysis: ${r.user_context}`,
     tapLine(r.debug),
     `Model ${r.debug?.model || 'unknown'}, backend ${r.debug?.web_commit?.slice(0, 7) || 'unknown'}`,
     appLine(r.app_info),
