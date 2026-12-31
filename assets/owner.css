@@ -23,12 +23,13 @@ button.ghost { background: none; font: inherit; cursor: pointer; }
 #plans .row { padding: 8px 0; border-bottom: 1px solid var(--line); }
 #plans .row:last-child { border: 0; }
 #left-out { margin-top: 12px; color: var(--chalk3); font-size: 15px; }
-#reports-status { color: var(--chalk2); }
-#reports-status.new { color: var(--chalk); font-weight: 700; }
+#reports-status, #feedback-status { color: var(--chalk2); }
+#reports-status.new, #feedback-status.new { color: var(--chalk); font-weight: 700; }
 .report { margin-top: 12px; }
 .report.new { border-color: var(--accent); }
 .report h3 { margin-bottom: 4px; }
 .report p { margin: 8px 0; }
+.report .said { white-space: pre-wrap; overflow-wrap: anywhere; }
 .report .meta { color: var(--chalk3); font-size: 15px; overflow-wrap: anywhere; }
 .report video { display: block; max-width: 100%; max-height: 420px; margin: 12px 0; border-radius: 12px; }
 .hide-seen .report:not(.new) { display: none; }

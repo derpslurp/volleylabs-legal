@@ -112,7 +112,17 @@ async function links(token, bucket, paths) {
 }
 
 const stillPath = (k) => (k.thumbnail_url || '').split('/thumbnails/')[1]?.split('?')[0];
-const isNew = (r) => new Date(r.reported_at) > new Date(localStorage.getItem('reports-seen') || 0);
+const after = (time, mark) => new Date(time) > new Date(localStorage.getItem(mark) || 0);
+const isNew = (r) => after(r.reported_at, 'reports-seen');
+const isNewFeedback = (f) => after(f.created_at, 'feedback-seen');
+
+// Reports and feedback load on their own; the tab counts both.
+const unseen = {};
+function countNew(section, n) {
+  unseen[section] = n;
+  const total = Object.values(unseen).reduce((a, b) => a + b, 0);
+  document.title = `${total ? `(${total}) ` : ''}VolleyLabs stats`;
+}
 
 function appLine(text) {
   try {
@@ -196,7 +206,7 @@ function renderReports(reports, stills, clips) {
     localStorage.setItem('reports-seen', reports[0].reported_at);
     renderReports(reports, stills, clips);
   };
-  document.title = `${fresh ? `(${fresh}) ` : ''}VolleyLabs stats`;
+  countNew('reports', fresh);
 }
 
 // On its own, so a problem here never hides the stats.
@@ -223,4 +233,36 @@ async function loadReports(token) {
   }
 }
 
-start('admin_stats', render, loadReports);
+function renderFeedback(items) {
+  const fresh = items.filter(isNewFeedback).length;
+  $('feedback-list').replaceChildren();
+  items.forEach((f) => {
+    const card = add($('feedback-list'), 'article');
+    card.className = `panel report${isNewFeedback(f) ? ' new' : ''}`;
+    add(card, 'h3', `${isNewFeedback(f) ? 'New: ' : ''}${f.email || `Guest ${f.user_id.slice(0, 8)}`}`);
+    add(card, 'p', f.message).className = 'said';
+    add(card, 'p', `Sent ${new Date(f.created_at).toLocaleString()}. ${appLine(f.app_info)}`).className = 'meta';
+  });
+  $('feedback-status').textContent = fresh ? `${fresh} new ${fresh === 1 ? 'message' : 'messages'}`
+    : items.length ? 'Nothing new' : 'No one has sent feedback yet';
+  $('feedback-status').className = fresh ? 'new' : '';
+  $('feedback-seen').hidden = !fresh;
+  $('feedback-seen').onclick = () => {
+    localStorage.setItem('feedback-seen', items[0].created_at);
+    renderFeedback(items);
+  };
+  countNew('feedback', fresh);
+}
+
+async function loadFeedback(token) {
+  $('feedback').hidden = false;
+  try {
+    const res = await call(token, '/rest/v1/rpc/admin_feedback');
+    if (!res.ok) throw new Error(res.status);
+    renderFeedback(await res.json());
+  } catch (e) {
+    $('feedback-status').textContent = `Couldn’t load feedback (${e.message}). Reload to try again.`;
+  }
+}
+
+start('admin_stats', render, (token) => { loadReports(token); loadFeedback(token); });
