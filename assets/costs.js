@@ -73,9 +73,10 @@ function render({ today, months, plans, rates }) {
     add(tile, 'small', note);
   });
 
+  const paid = plans.filter((p) => p.price_per_month > 0);
   // What one user on a plan leaves after Apple's cut and their own use of it all.
   const kept = (p) => p.price_per_month * (1 - rate.apple_cut / 100);
-  const costs = (p, m) => total(bill(maxUse([{ ...p, accounts: 1, unused_free: p.plan === 'Free' ? 1 : 0 }], m), rate, m)) - fixed;
+  const costs = (p, m) => total(bill(maxUse([{ ...p, accounts: 1, unused_free: 0 }], m), rate, m)) - fixed;
   table('profit', [
     ['Plan', (p) => p.plan],
     ['They pay', (p) => money(p.price_per_month)],
@@ -84,9 +85,10 @@ function render({ today, months, plans, rates }) {
     [`Lowest profit, ${monthName(month)}`, (p) => money(kept(p) - costs(p, month))],
     [`Lowest profit, ${monthName(next)}`, (p) => money(kept(p) - costs(p, next))],
     ['Paying now', (p) => p.subscribers],
-  ], plans);
-  const sales = plans.reduce((n, p) => n + p.subscribers * kept(p), 0);
-  $('profit-total').textContent = `Everyone together: ${money(sales)} after Apple’s cut, minus the ${money(total(max.lines))} max bill (fixed bills, free accounts and free Pro included), leaves ${money(sales - total(max.lines))} this month.`;
+  ], paid);
+  const all = (value) => paid.reduce((n, p) => n + p.subscribers * value(p), 0);
+  const [sales, spent] = [all(kept), all((p) => costs(p, month))];
+  $('profit-total').textContent = `Paying users now: ${sum(paid, 'subscribers')}. Together they bring in ${money(sales)} after Apple’s cut and can cost ${money(spent)}, so you keep at least ${money(sales - spent)} a month before the ${money(fixed)} of fixed bills.`;
 
   const usage = (label, key) => ['', label, ...columns.map((c) => c.use[key])];
   table('lines', [['Company', (r) => r[0]], ['Pays for', (r) => r[1]], ...columns.map((c, i) => [c.title, (r) => r[i + 2]])], [
