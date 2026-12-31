@@ -395,7 +395,7 @@
   function marquee() {
     var list = $('.skills-in');
     if (!list) return;
-    var skills = [['Spike'], ['Serve'], ['Block'], ['Dig'], ['Set', true]];
+    var skills = ['Spike', 'Serve', 'Block', 'Set', 'Dig'];
     var stage = document.createElement('div');
     stage.className = 'vl-marquee';
     stage.setAttribute('aria-hidden', 'true');
@@ -408,9 +408,8 @@
       unit.className = 'vl-unit';
       (r ? skills.slice().reverse() : skills).forEach(function (s) {
         var item = document.createElement('span');
-        item.className = 'vl-item' + (s[1] ? ' soon' : '');
-        item.textContent = s[0];
-        if (s[1]) { var b = document.createElement('small'); b.textContent = 'Soon'; item.appendChild(b); }
+        item.className = 'vl-item';
+        item.textContent = s;
         var dot = document.createElement('span'); dot.className = 'vl-ball';
         unit.append(item, dot);
       });
