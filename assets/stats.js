@@ -141,7 +141,51 @@ function tapLine(debug) {
   return `Marked themselves at ${seed.time_sec.toFixed(2)}s, ${at[0]} across and ${at[1]} down`;
 }
 
-function reportCard(r, stills, clips) {
+function messageLine(list, m) {
+  add(list, 'p', `You: ${m.message}`).className = 'said';
+  add(list, 'p', `Sent ${new Date(m.created_at).toLocaleString()}. ${m.read_at ? `Read ${new Date(m.read_at).toLocaleString()}` : 'Not read yet'}`).className = 'meta';
+}
+
+// The player sees it the next time they open the app.
+function messageBox(card, r, token) {
+  r.messages ||= [];
+  const list = add(card, 'div');
+  r.messages.forEach((m) => messageLine(list, m));
+  const text = add(card, 'textarea');
+  text.maxLength = 1000;
+  text.rows = 3;
+  text.placeholder = 'Write to them. It shows the next time they open the app.';
+  text.setAttribute('aria-label', `Message to ${r.email || 'this guest'}`);
+  // Kept on the report, because "Mark all as seen" redraws the cards.
+  text.value = r.draft || '';
+  text.oninput = () => { r.draft = text.value; };
+  const send = add(card, 'button', 'Send message');
+  send.className = 'ghost';
+  const status = add(card, 'p');
+  status.className = 'meta';
+  status.setAttribute('role', 'status');
+  send.onclick = async () => {
+    const message = text.value.trim();
+    if (!message) { status.textContent = 'Write a message first.'; return; }
+    send.disabled = text.disabled = true;
+    status.textContent = 'Sending...';
+    try {
+      const res = await call(token, '/rest/v1/rpc/admin_send_message', { p_analysis_id: r.analysis_id, p_message: message });
+      if (res.status === 401) throw new Error('your sign-in expired: copy your message, then reload');
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.status);
+      const sent = await res.json();
+      r.messages.push(sent);
+      messageLine(list, sent);
+      text.value = r.draft = '';
+      status.textContent = 'Sent.';
+    } catch (e) {
+      status.textContent = `Couldn’t send (${e.message}).`;
+    }
+    send.disabled = text.disabled = false;
+  };
+}
+
+function reportCard(r, stills, clips, token) {
   const card = add($('report-list'), 'article');
   card.className = `panel report${isNew(r) ? ' new' : ''}`;
   add(card, 'h3', `${isNew(r) ? 'New: ' : ''}${r.skill[0].toUpperCase() + r.skill.slice(1)}, scored ${r.overall_score}`);
@@ -191,12 +235,13 @@ function reportCard(r, stills, clips) {
     `Analysis ${r.analysis_id}`,
     r.clip_key && `Clip ${r.clip_key}`,
   ].filter(Boolean).forEach((line) => { add(more, 'p', line).className = 'meta'; });
+  messageBox(card, r, token);
 }
 
-function renderReports(reports, stills, clips) {
+function renderReports(reports, stills, clips, token) {
   const fresh = reports.filter(isNew).length;
   $('report-list').replaceChildren();
-  reports.forEach((r) => reportCard(r, stills, clips));
+  reports.forEach((r) => reportCard(r, stills, clips, token));
   $('reports-status').textContent = fresh ? `${fresh} new ${fresh === 1 ? 'report' : 'reports'}`
     : reports.length ? 'Nothing new' : 'No one has reported an analysis yet';
   $('reports-status').className = fresh ? 'new' : '';
@@ -204,7 +249,7 @@ function renderReports(reports, stills, clips) {
   // The newest report's own time, not this computer's clock.
   $('reports-seen').onclick = () => {
     localStorage.setItem('reports-seen', reports[0].reported_at);
-    renderReports(reports, stills, clips);
+    renderReports(reports, stills, clips, token);
   };
   countNew('reports', fresh);
 }
@@ -227,7 +272,7 @@ async function loadReports(token) {
       links(token, 'thumbnails', reports.flatMap((r) => (r.keyframes || []).map(stillPath)).filter(Boolean)),
       links(token, 'clip-uploads', reports.map((r) => r.clip_key).filter(Boolean)),
     ]);
-    renderReports(reports, stills, clips);
+    renderReports(reports, stills, clips, token);
   } catch (e) {
     $('reports-status').textContent = `Couldn’t load reports (${e.message}). Reload to try again.`;
   }

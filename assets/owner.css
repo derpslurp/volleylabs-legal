@@ -32,6 +32,8 @@ button.ghost { background: none; font: inherit; cursor: pointer; }
 .report .said { white-space: pre-wrap; overflow-wrap: anywhere; }
 .report .meta { color: var(--chalk3); font-size: 15px; overflow-wrap: anywhere; }
 .report video { display: block; max-width: 100%; max-height: 420px; margin: 12px 0; border-radius: 12px; }
+.report textarea { display: block; box-sizing: border-box; width: 100%; margin: 16px 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink); color: var(--chalk); font: inherit; resize: vertical; }
+.report button:disabled { opacity: .5; cursor: default; }
 .hide-seen .report:not(.new) { display: none; }
 #hide-seen-row { cursor: pointer; }
 .stills { display: flex; gap: 12px; margin: 12px 0; overflow-x: auto; }
