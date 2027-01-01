@@ -10,9 +10,9 @@
 <link rel="icon" href="assets/icon-180.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/owner.css">
+<link rel="stylesheet" href="assets/owner.css?v=4">
 <script src="assets/owner.js" defer></script>
-<script src="assets/costs.js" defer></script>
+<script src="assets/costs.js?v=2" defer></script>
 </head>
 <body>
 <main class="wrap">
@@ -26,6 +26,9 @@
   <div id="costs" hidden>
     <div class="tiles" id="tiles"></div>
     <p class="note">Max means every account uses its whole plan. These are estimates from use and list prices, not the companies’ bills.</p>
+    <h2 id="predicted-title"></h2>
+    <div class="scroll"><table id="predicted"></table></div>
+    <p class="note">A minus sign means a loss. Sales count the people paying right now, with yearly plans spread over 12 months, and no guess at new or cancelled ones. The pace is this month’s use so far, stretched to the full month, so it jumps around in the first few days.</p>
     <h2>Profit per paying user, each month</h2>
     <div class="scroll"><table id="profit"></table></div>
     <p class="note" id="profit-total"></p>

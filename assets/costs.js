@@ -44,6 +44,13 @@ function maxUse(plans, month) {
   };
 }
 
+// The month's use if the rest of its days go like the ones so far.
+// shortcut: today counts as a full day, so the first days of a month swing a lot.
+function atThisPace(use, today) {
+  const scale = daysIn(today.slice(0, 7)) / Number(today.slice(8));
+  return Object.fromEntries(['analyses', 'failed', 'sessions', 'coach'].map((key) => [key, use[key] * scale]));
+}
+
 function render({ today, months, plans, rates }) {
   const rate = Object.fromEntries(rates.map((r) => [r.key, r.value]));
   const month = today.slice(0, 7);
@@ -89,6 +96,15 @@ function render({ today, months, plans, rates }) {
   const all = (value) => paid.reduce((n, p) => n + p.subscribers * value(p), 0);
   const [sales, spent] = [all(kept), all((p) => costs(p, month))];
   $('profit-total').textContent = `Paying users now: ${sum(paid, 'subscribers')}. Together they bring in ${money(sales)} after Apple’s cut and can cost ${money(spent)}, so you keep at least ${money(sales - spent)} a month before the ${money(fixed)} of fixed bills.`;
+
+  const predicted = [total(bill(atThisPace(months[0], today), rate, month)), total(max.lines)];
+  $('predicted-title').textContent = `Predicted profit, ${monthName(month)}`;
+  table('predicted', [['', (r) => r[0]], ['At this month’s pace', (r) => money(r[1])], ['If everyone uses their whole plan', (r) => money(r[2])]], [
+    ['Sales after Apple’s cut', sales, sales],
+    ['All costs, fixed bills included', ...predicted],
+    ['Profit', ...predicted.map((n) => sales - n)],
+  ]);
+  $('predicted').tBodies[0].rows[2].className = 'total';
 
   const usage = (label, key) => ['', label, ...columns.map((c) => c.use[key])];
   table('lines', [['Company', (r) => r[0]], ['Pays for', (r) => r[1]], ...columns.map((c, i) => [c.title, (r) => r[i + 2]])], [

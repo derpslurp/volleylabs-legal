@@ -52,4 +52,4 @@ th { color: var(--chalk3); font-weight: 600; }
 .panels.even { grid-template-columns: 1fr 1fr; }
 @media (max-width: 800px) { .panels.even { grid-template-columns: 1fr; } }
 .note { margin-top: 12px; color: var(--chalk3); font-size: 15px; }
-#lines tr.total td { color: var(--chalk); font-weight: 700; }
+#lines tr.total td, #predicted tr.total td { color: var(--chalk); font-weight: 700; }
