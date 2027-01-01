@@ -47,6 +47,7 @@ function renderSummary(days, users) {
   $('plans').replaceChildren();
   [
     ['Paid plan', count((u) => u.plan === 'paid')],
+    ['Test purchase or free trial', count((u) => u.plan === 'test or trial')],
     ['Free Pro from you', count((u) => u.plan === 'granted')],
     ['Free plan', count((u) => u.plan === 'free')],
     ['Signed up with email', count((u) => u.email)],
