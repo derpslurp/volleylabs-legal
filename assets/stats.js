@@ -66,9 +66,30 @@ function renderSkills(skills) {
   $('skills-panel').hidden = !skills.length;
 }
 
+// The keys are the app's (SOURCES in mobile/lib/profileOptions.ts).
+const SOURCES = {
+  tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', app_store: 'App Store search',
+  friend: 'Friend, teammate or coach', other: 'Somewhere else',
+};
+
+function renderSources(users) {
+  const answered = users.filter((u) => u.heard_from);
+  const groups = Object.groupBy(answered, (u) => u.heard_from);
+  $('sources').replaceChildren();
+  Object.entries(groups).sort((a, b) => b[1].length - a[1].length).forEach(([key, people]) => {
+    const share = Math.round((people.length / answered.length) * 100);
+    const analyzed = people.filter((u) => u.analyses).length;
+    const paid = people.filter((u) => u.plan === 'paid').length;
+    meter($('sources'), `${SOURCES[key] || key}: ${analyzed} ran an analysis, ${paid} on a paid plan`, `${people.length} (${share}%)`, share);
+  });
+  $('sources-note').textContent = `No answer from ${users.length - answered.length}: joined before we asked, or stopped before the question.`;
+  $('sources-panel').hidden = !answered.length;
+}
+
 function render({ days, users, skills, test_accounts: testAccounts }) {
   renderSummary(days, users);
   renderSkills(skills || []);
+  renderSources(users);
   $('left-out').textContent = testAccounts ? `${testAccounts} test accounts are left out of everything on this page.` : '';
   const recent = days.slice(0, 30).reverse();
   const total = sum(recent, 'analyses');
@@ -95,6 +116,7 @@ function render({ days, users, skills, test_accounts: testAccounts }) {
   ], days);
   table('users', [
     ['User', (u) => u.email || `Guest ${u.user_id.slice(0, 8)}`], ['Name', (u) => u.first_name || '-'], ['Plan', (u) => u.plan],
+    ['Heard from', (u) => SOURCES[u.heard_from] || u.heard_from || '-'],
     ['Last seen', (u) => date(u.last_seen)], ['Signed up', (u) => date(u.signed_up)],
     ['Analyses', (u) => u.analyses], ['Last 30 days', (u) => u.analyses_30d],
     ['Failed', (u) => u.failed_attempts], ['Coach messages', (u) => u.coach_messages],
