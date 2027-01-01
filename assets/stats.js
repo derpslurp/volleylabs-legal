@@ -72,18 +72,41 @@ const SOURCES = {
   friend: 'Friend, teammate or coach', other: 'Somewhere else',
 };
 
+// Each step is part of the one before it, so they share one scale.
+const SOURCE_STEPS = [
+  ['joined', 'Joined', () => true],
+  ['analyzed', 'Ran an analysis', (u) => u.analyses > 0],
+  ['paid', 'On a paid plan', (u) => u.plan === 'paid'],
+];
+
 function renderSources(users) {
   const answered = users.filter((u) => u.heard_from);
-  const groups = Object.groupBy(answered, (u) => u.heard_from);
+  const keys = [...new Set([...Object.keys(SOURCES), ...answered.map((u) => u.heard_from)])];
+  const groups = keys.map((key) => {
+    const people = answered.filter((u) => u.heard_from === key);
+    return { name: SOURCES[key] || key, counts: SOURCE_STEPS.map(([, , test]) => people.filter(test).length) };
+  }).sort((a, b) => b.counts[0] - a.counts[0]);
+  const max = Math.max(1, groups[0].counts[0]);
+
+  $('sources-legend').replaceChildren();
+  SOURCE_STEPS.forEach(([step, label]) => { add($('sources-legend'), 'span', label).className = step; });
   $('sources').replaceChildren();
-  Object.entries(groups).sort((a, b) => b[1].length - a[1].length).forEach(([key, people]) => {
-    const share = Math.round((people.length / answered.length) * 100);
-    const analyzed = people.filter((u) => u.analyses).length;
-    const paid = people.filter((u) => u.plan === 'paid').length;
-    meter($('sources'), `${SOURCES[key] || key}: ${analyzed} ran an analysis, ${paid} on a paid plan`, `${people.length} (${share}%)`, share);
+  groups.forEach(({ name, counts }) => {
+    const group = add($('sources'), 'div');
+    group.className = 'source';
+    add(group, 'h4', name);
+    const bars = add(group, 'div');
+    SOURCE_STEPS.forEach(([step, label], i) => {
+      const line = add(bars, 'div');
+      line.className = `source-bar ${step}`;
+      add(line, 'i').style.width = `${(counts[i] / max) * 100}%`;
+      add(line, 'span', `${label}: `).className = 'sr';
+      // The first bar's share is of everyone who answered; the others, of that source.
+      const whole = i ? counts[0] : answered.length;
+      add(line, 'b', whole ? `${counts[i]} (${Math.round((counts[i] / whole) * 100)}%)` : '0');
+    });
   });
-  $('sources-note').textContent = `No answer from ${users.length - answered.length}: joined before we asked, or stopped before the question.`;
-  $('sources-panel').hidden = !answered.length;
+  $('sources-note').textContent = `${answered.length ? `${answered.length} answered. “Joined” shows each source’s share of them; the other two show the share of that source’s people.` : 'No answers yet. New players are asked during setup.'} ${users.length - answered.length} have no answer: they joined before we asked, or stopped before the question.`;
 }
 
 function render({ days, users, skills, test_accounts: testAccounts }) {
