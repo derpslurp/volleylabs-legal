@@ -62,15 +62,18 @@ and how you can delete it. Questions? Email
     renews. Apple handles payment; we never see your card details.</li>
   <li><strong>Usage counts:</strong> how many analyses and coach messages you have used,
     to apply the plan limits.</li>
+  <li><strong>App activity:</strong> which screens you open and steps such as starting an
+    analysis or a purchase, with your account ID and your app and phone version. This starts only
+    after the age question, and never includes your name, email, videos, scores or chat messages.</li>
 </ul>
-<p>We do not use advertising, ad tracking or third-party analytics, and we do not sell
-your data.</p>
+<p>We do not use advertising or ad tracking, and we do not sell your data.</p>
 
 <h2>How we use it</h2>
 <ul>
   <li>To analyze your videos and show you your scores, feedback and progress.</li>
   <li>To personalize the AI coach to your level and goals.</li>
   <li>To run your account, apply plan limits and provide VolleyLabs Pro.</li>
+  <li>To see which parts of the app people use and where they get stuck, so we can improve it.</li>
   <li>To keep the service secure and fix problems.</li>
 </ul>
 
@@ -103,6 +106,8 @@ do its job:</p>
       <td>The sign-in request; Google or Apple tells us your email (and name, if you share it).</td></tr>
   <tr><td>Expo (push notifications)</td><td>Telling you an analysis is ready</td>
       <td>Your notification token and the notification text.</td></tr>
+  <tr><td>PostHog (United States)</td><td>Counting how the app is used</td>
+      <td>Your app activity, as described above, and the internet address it is sent from.</td></tr>
 </table>
 </div>
 <p>We may also disclose information if the law requires it.</p>
@@ -123,6 +128,8 @@ deleted.</p>
 subscription code and how much of your plan you had used, for about a month, so the
 plan's limits carry over if you restore it. It does not include your name, email or
 account ID.</p>
+<p>App activity already counted stays with PostHog after you delete your account, under an account ID that no
+longer matches anyone in our database. Email us and we will delete that too.</p>
 
 <h2>Security</h2>
 <p>Data is encrypted in transit, and your results can only be read by your account.
